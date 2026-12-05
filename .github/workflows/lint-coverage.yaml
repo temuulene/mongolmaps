@@ -23,7 +23,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::lintr, any::covr, local::.
+          extra-packages: any::lintr, any::covr, any::xml2, local::.
           needs: check
 
       - name: Lint
@@ -37,6 +37,7 @@ jobs:
         run: |
           cov <- covr::package_coverage()
           print(cov)
+          covr::to_cobertura(cov)
           pct <- covr::percent_coverage(cov)
           if (pct < 80) stop(sprintf("Coverage %.1f%% is below 80%%", pct), call. = FALSE)
           # Name matching, codes, schema and bag checks must be fully tested.
@@ -48,3 +49,12 @@ jobs:
             if (length(miss)) stop(f, " has untested lines: ", toString(miss), call. = FALSE)
           }
         shell: Rscript {0}
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          fail_ci_if_error: ${{ secrets.CODECOV_TOKEN != '' }}
+          files: ./cobertura.xml
+          plugins: noop
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}
