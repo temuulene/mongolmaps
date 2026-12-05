@@ -19,7 +19,7 @@ figures:
   fig.width: 7
   fig.height: 4.5
 development:
-  mode: auto
+  mode: release
 navbar:
   structure:
     left: [intro, reference, articles, news]
