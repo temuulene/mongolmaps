@@ -39,5 +39,7 @@ ggplot2 загвар.
 
 ``` r
 library(ggplot2)
-ggplot(mn_aimags()) + geom_sf() + theme_mn()
+ggplot(mn_aimags()) +
+  geom_sf() +
+  theme_mn()
 ```

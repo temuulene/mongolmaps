@@ -9,11 +9,11 @@
 ## Usage
 
 ``` r
-mn_roads(class = "main", within = NULL, crs = NULL)
+mn_roads(class = "main", within = NULL, lang = NULL, crs = NULL)
 
-mn_railways(stations = FALSE, within = NULL, crs = NULL)
+mn_railways(stations = FALSE, within = NULL, lang = NULL, crs = NULL)
 
-mn_airports(within = NULL, crs = NULL)
+mn_airports(within = NULL, lang = NULL, crs = NULL)
 
 mn_places(
   type = c("city", "town", "village"),
@@ -103,14 +103,14 @@ mn_railways()
 #>    <chr>          <chr>        <chr>   <chr>   <chr>            <LINESTRING [°]>
 #>  1 way/1410189427 NA           NA      NA      rail    (107.1644 47.78966, 107.…
 #>  2 way/1410189426 NA           NA      NA      rail    (107.1649 47.78965, 107.…
-#>  3 way/1410189428 Trans-Mongo… Trans-… Транс-… rail    (107.1633 47.78983, 107.…
-#>  4 way/1410189429 Trans-Mongo… Trans-… Транс-… rail    (107.163 47.78986, 107.1…
-#>  5 way/534729400  Trans-Mongo… Trans-… Транс-… rail    (107.1402 47.79823, 107.…
-#>  6 way/534729401  Trans-Mongo… Trans-… Транс-… rail    (107.1401 47.79822, 107.…
-#>  7 way/534729405  Trans-Mongo… Trans-… Транс-… rail    (107.1439 47.80119, 107.…
-#>  8 way/534729406  Trans-Mongo… Trans-… Транс-… rail    (107.144 47.80116, 107.1…
-#>  9 way/304225179  Trans-Mongo… Trans-… Транс-… rail    (107.1564 47.80403, 107.…
-#> 10 way/304225184  Trans-Mongo… Trans-… Транс-… rail    (107.1566 47.8042, 107.1…
+#>  3 way/1410189428 Транс-Монго… Trans-… Транс-… rail    (107.1633 47.78983, 107.…
+#>  4 way/1410189429 Транс-Монго… Trans-… Транс-… rail    (107.163 47.78986, 107.1…
+#>  5 way/534729400  Транс-Монго… Trans-… Транс-… rail    (107.1402 47.79823, 107.…
+#>  6 way/534729401  Транс-Монго… Trans-… Транс-… rail    (107.1401 47.79822, 107.…
+#>  7 way/534729405  Транс-Монго… Trans-… Транс-… rail    (107.1439 47.80119, 107.…
+#>  8 way/534729406  Транс-Монго… Trans-… Транс-… rail    (107.144 47.80116, 107.1…
+#>  9 way/304225179  Транс-Монго… Trans-… Транс-… rail    (107.1564 47.80403, 107.…
+#> 10 way/304225184  Транс-Монго… Trans-… Транс-… rail    (107.1566 47.8042, 107.1…
 #> # ℹ 2,183 more rows
 mn_airports()
 #> Simple feature collection with 33 features and 4 fields
@@ -121,16 +121,16 @@ mn_airports()
 #> # A tibble: 33 × 5
 #>    osm_id            name              name_en name_mn            geometry
 #>    <chr>             <chr>             <chr>   <chr>           <POINT [°]>
-#>  1 way/297823696     Otgontenger Airp… Otgont… Отгонт… (96.52599 47.70695)
-#>  2 way/216874909     Khovd Airport     Khovd … Аэропо… (91.63058 47.94923)
-#>  3 way/570437198     Choibalsan Airpo… Choiba… Чойбал… (114.6454 48.13632)
-#>  4 node/1042101442   Airport           Airport Онгоцн…   (110.608 48.6067)
-#>  5 way/835351242     Dadal             Dadal   NA      (111.5078 49.01496)
-#>  6 way/28902695      Buyant-Ukhaa Int… Buyant… Буянт-… (106.7668 47.84298)
-#>  7 relation/13024511 Airstrip Moron    Airstr… Airstr… (100.0968 49.66393)
+#>  1 way/297823696     Отгонтэнгэр нисэ… Otgont… Отгонт… (96.52599 47.70695)
+#>  2 way/216874909     Аэропорт Ховд     Khovd … Аэропо… (91.63058 47.94923)
+#>  3 way/570437198     Чойбалсан         Choiba… Чойбал… (114.6454 48.13632)
+#>  4 node/1042101442   Онгоцны буудал    Airport Онгоцн…   (110.608 48.6067)
+#>  5 way/835351242     NA                Dadal   NA      (111.5078 49.01496)
+#>  6 way/28902695      Буянт-Ухаа олон … Buyant… Буянт-… (106.7668 47.84298)
+#>  7 relation/13024511 Airstrip Мөрөн    Airstr… Airstr… (100.0968 49.66393)
 #>  8 node/346155959    NA                NA      NA      (94.37249 49.66509)
-#>  9 way/215497442     Ulaangom Airport  Ulaang… Аэропо… (91.93597 50.06667)
-#> 10 way/395690126     Khatgal Airport   Khatga… Хатгал   (100.1338 50.4411)
+#>  9 way/215497442     Аэропорт Улангом  Ulaang… Аэропо… (91.93597 50.06667)
+#> 10 way/395690126     Хатгал            Khatga… Хатгал   (100.1338 50.4411)
 #> # ℹ 23 more rows
 mn_places(within = "Khovd")
 #> Simple feature collection with 22 features and 6 fields

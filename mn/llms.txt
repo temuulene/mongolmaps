@@ -75,6 +75,23 @@ mn_map(pop_map, fill = value, trans = "log10", context = TRUE,
 # Төвийн зургаан дүүрэг, товчилсон нэрээр
 central <- c("БГД", "БЗД", "ЧД", "ХУД", "СХД", "СБД")
 khoroo_pop <- mn_join(pop, by = "Region", level = "bag", within = central)
+#> Warning: 5 values match more than one unit and became "NA":
+#> • 1: 1-r khoroo (MN110751, Bayangol); 1-r khoroo (MN111051, Bayanzurkh); 1-r
+#>   khoroo (MN111651, Songinokhairkhan); 1-r khoroo (MN111951, Sukhbaatar); 1-r
+#>   khoroo (MN112251, Khan-Uul); 1-r khoroo (MN112551, Chingeltei)
+#> • 2: 2-r khoroo (MN110753, Bayangol); 2-r khoroo (MN111053, Bayanzurkh); 2-r
+#>   khoroo (MN111653, Songinokhairkhan); 2-r khoroo (MN111953, Sukhbaatar); 2-r
+#>   khoroo (MN112253, Khan-Uul); 2-r khoroo (MN112553, Chingeltei)
+#> • 3: 3-r khoroo (MN110755, Bayangol); 3-r khoroo (MN111055, Bayanzurkh); 3-r
+#>   khoroo (MN111655, Songinokhairkhan); 3-r khoroo (MN111955, Sukhbaatar); 3-r
+#>   khoroo (MN112255, Khan-Uul); 3-r khoroo (MN112555, Chingeltei)
+#> • 4: 4-r khoroo (MN110757, Bayangol); 4-r khoroo (MN111057, Bayanzurkh); 4-r
+#>   khoroo (MN111657, Songinokhairkhan); 4-r khoroo (MN111957, Sukhbaatar); 4-r
+#>   khoroo (MN112257, Khan-Uul); 4-r khoroo (MN112557, Chingeltei)
+#> • 5: 5-r khoroo (MN110759, Bayangol); 5-r khoroo (MN111059, Bayanzurkh); 5-r
+#>   khoroo (MN111659, Songinokhairkhan); 5-r khoroo (MN111959, Sukhbaatar); 5-r
+#>   khoroo (MN112259, Khan-Uul); 5-r khoroo (MN112559, Chingeltei)
+#> ℹ Use `within` (for example the aimag) to choose one.
 
 mn_map(khoroo_pop, fill = value / area_km2, trans = "log10",
        title = "Хорооны хүн амын нягтрал (хүн/км²), 2025")

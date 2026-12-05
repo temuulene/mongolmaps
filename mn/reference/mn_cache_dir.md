@@ -71,19 +71,19 @@ mn_cache_list()
 #> # A tibble: 14 × 7
 #>    data_version file        size_mb path  modified            layer has_checksum
 #>    <chr>        <chr>         <dbl> <chr> <dttm>              <chr> <lgl>       
-#>  1 data-v1      admin_high…    3.72 /hom… 2026-10-26 04:48:28 admi… TRUE        
-#>  2 data-v1      admin_high…    6.37 /hom… 2026-10-26 04:48:28 NA    TRUE        
-#>  3 data-v1      elevation_…    4.09 /hom… 2026-10-26 04:48:32 elev… TRUE        
-#>  4 data-v1      landcover_…    0.33 /hom… 2026-10-26 04:48:43 land… TRUE        
-#>  5 data-v1      osm_places…    0.06 /hom… 2026-10-26 04:53:14 osm_… TRUE        
-#>  6 data-v1      osm_places…    0.23 /hom… 2026-10-26 04:53:14 NA    TRUE        
-#>  7 data-v1      osm_roads.…   29.2  /hom… 2026-10-26 04:53:06 osm_… TRUE        
-#>  8 data-v1      osm_roads/…   54.6  /hom… 2026-10-26 04:53:07 NA    TRUE        
-#>  9 data-v1      osm_transp…    0.47 /hom… 2026-10-26 04:53:14 osm_… TRUE        
-#> 10 data-v1      osm_transp…    1.01 /hom… 2026-10-26 04:53:14 NA    TRUE        
-#> 11 data-v1      osm_water.…   19.9  /hom… 2026-10-26 04:48:58 osm_… TRUE        
-#> 12 data-v1      osm_water/…   31.9  /hom… 2026-10-26 04:48:58 NA    TRUE        
-#> 13 upstream     mng_pop_20…    0.39 /hom… 2026-10-26 04:49:01 worl… TRUE        
-#> 14 upstream     wdpa_mng.g…    1.09 /hom… 2026-10-26 04:53:05 wdpa  TRUE        
+#>  1 data-v1      admin_high…    3.72 /hom… 2026-12-05 23:16:22 admi… TRUE        
+#>  2 data-v1      admin_high…    6.37 /hom… 2026-12-05 23:16:22 admi… TRUE        
+#>  3 data-v1      elevation_…    4.09 /hom… 2026-12-05 23:16:25 elev… TRUE        
+#>  4 data-v1      landcover_…    0.33 /hom… 2026-12-05 23:16:36 land… TRUE        
+#>  5 data-v1      osm_places…    0.06 /hom… 2026-12-05 23:21:05 osm_… TRUE        
+#>  6 data-v1      osm_places…    0.23 /hom… 2026-12-05 23:21:05 osm_… TRUE        
+#>  7 data-v1      osm_roads.…   29.2  /hom… 2026-12-05 23:20:59 osm_… TRUE        
+#>  8 data-v1      osm_roads/…   54.6  /hom… 2026-12-05 23:21:00 osm_… TRUE        
+#>  9 data-v1      osm_transp…    0.47 /hom… 2026-12-05 23:21:04 osm_… TRUE        
+#> 10 data-v1      osm_transp…    1.01 /hom… 2026-12-05 23:21:04 osm_… TRUE        
+#> 11 data-v1      osm_water.…   19.9  /hom… 2026-12-05 23:16:51 osm_… TRUE        
+#> 12 data-v1      osm_water/…   31.9  /hom… 2026-12-05 23:16:51 osm_… TRUE        
+#> 13 upstream     mng_pop_20…    0.39 /hom… 2026-12-05 23:16:53 worl… TRUE        
+#> 14 upstream     wdpa_mng.g…    1.09 /hom… 2026-12-05 23:20:58 wdpa  TRUE        
 mn_download("admin_high")
 ```
