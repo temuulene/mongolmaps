@@ -19,7 +19,13 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/mongolmaps)](https://CRAN.R-project.org/package=mongolmaps)
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit/)
+[![R-CMD-check](https://github.com/temuulene/mongolmaps/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/temuulene/mongolmaps/actions/workflows/R-CMD-check.yaml)
+[![Lint and Coverage](https://github.com/temuulene/mongolmaps/actions/workflows/lint-coverage.yaml/badge.svg)](https://github.com/temuulene/mongolmaps/actions/workflows/lint-coverage.yaml)
+[![Codecov test coverage](https://codecov.io/gh/temuulene/mongolmaps/graph/badge.svg)](https://app.codecov.io/gh/temuulene/mongolmaps)
+[![The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![Monthly Downloads](https://cranlogs.r-pkg.org/badges/mongolmaps)](https://CRAN.R-project.org/package=mongolmaps)
+[![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/mongolmaps)](https://CRAN.R-project.org/package=mongolmaps)
 <!-- badges: end -->
 
 **Maps of Mongolia and Ulaanbaatar for R, at every openly available
