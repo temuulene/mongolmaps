@@ -10,13 +10,16 @@ template:
     heading_font: {google: "Inter Tight"}
     code_font: {google: "JetBrains Mono"}
     enable-dark-mode: true
+  params:
+    ganalytics: G-7N8W68WTVY
+    google_site_verification: E4oNEvYpgLV0MlKdKkeb48d4Fg1Rbsi1KqgEwKi-PYg
 figures:
   dev: ragg::agg_png
   dpi: 150
   fig.width: 7
   fig.height: 4.5
 development:
-  mode: auto
+  mode: release
 navbar:
   structure:
     left: [intro, reference, articles, news]
