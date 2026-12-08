@@ -15,8 +15,13 @@
   and features that only touch the border.
 * `mn_roads()`, `mn_railways()` and `mn_airports()` gain `lang`, and all
   OpenStreetMap layers follow `getOption("mongolmaps.lang")`, as documented.
-* `mn_leaflet()` draws point and line layers, not only polygons, and gives a
-  clear error for empty layers or layers that mix geometry types.
+* `mn_leaflet()` now defaults to keyless `"Esri.WorldGrayCanvas"` basemap tiles
+  (instead of `"CartoDB.Positron"`), accepts `tiles = NULL` for a tile-free
+  background, and gains `palette` and `legend_title` arguments. It also draws
+  point and line layers, not only polygons, and gives a clear error for empty
+  layers or layers that mix geometry types.
+* `mn_provenance()` and `mn_citation()` no longer attach `khoroo-map`
+  attribution to soum-only maps that exclude Ulaanbaatar districts.
 * Remote 90 m elevation and 10 m land cover reads no longer stop when the
   connectivity probe fails on networks where HTTPS still works.
 * `mn_cache_clear()` rejects unknown layers, `mn_cache_list()` names the layer

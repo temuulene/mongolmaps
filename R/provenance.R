@@ -17,7 +17,18 @@
 #' mn_provenance(mn_aimags())
 #' mn_vintages()
 mn_provenance <- function(x) {
-  attr(x, "mongolmaps_provenance", exact = TRUE) %||% tibble::tibble()
+  p <- attr(x, "mongolmaps_provenance", exact = TRUE) %||% tibble::tibble()
+  .mm_prune_provenance(p, x)
+}
+
+.mm_prune_provenance <- function(p, x) {
+  if (!nrow(p) || !"khoroos" %in% p$id || !"admin" %in% p$id || !is.data.frame(x) || !"type" %in% names(x)) {
+    return(p)
+  }
+  if (!any(x$type %in% c("khoroo", "district", "capital"))) {
+    p <- p[p$id != "khoroos", , drop = FALSE]
+  }
+  p
 }
 
 #' @rdname mn_provenance

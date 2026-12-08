@@ -39,3 +39,42 @@ test_that("mn_leaflet() draws points and lines", {
   )
   expect_error(mn_leaflet(mixed), class = "mongolmaps_input_error")
 })
+
+test_that("mn_leaflet() defaults to Esri.WorldGrayCanvas and allows tiles = NULL", {
+  m <- mn_leaflet()
+  tile_calls <- Filter(function(c) identical(c$method, "addProviderTiles"), m$x$calls)
+  expect_length(tile_calls, 1)
+  expect_equal(tile_calls[[1]]$args[[1]], "Esri.WorldGrayCanvas")
+
+  bare <- mn_leaflet(tiles = NULL)
+  bare_tiles <- Filter(function(c) identical(c$method, "addProviderTiles"), bare$x$calls)
+  expect_length(bare_tiles, 0)
+
+  expect_error(mn_leaflet(tiles = ""), class = "mongolmaps_input_error")
+  expect_error(mn_leaflet(tiles = 1), class = "mongolmaps_input_error")
+})
+
+test_that("mn_leaflet() supports custom palette and legend_title", {
+  k <- mn_khoroos(district = "Bayangol")
+  m_vec <- mn_leaflet(k, fill = area_km2, palette = c("#2166ac", "#f7f7f7", "#b2182b"), legend_title = "Area (km2)")
+  leg_calls <- Filter(function(c) identical(c$method, "addLegend"), m_vec$x$calls)
+  expect_length(leg_calls, 1)
+  expect_equal(leg_calls[[1]]$args[[1]]$title, "Area (km2)")
+
+  max_area <- max(k$area_km2, na.rm = TRUE)
+  pal_fn <- leaflet::colorNumeric("RdBu", domain = c(-max_area, max_area))
+  m_fn <- mn_leaflet(k, fill = area_km2, palette = pal_fn)
+  expect_true("addLegend" %in% purrr::map_chr(m_fn$x$calls, "method"))
+
+  expect_error(mn_leaflet(k, fill = area_km2, palette = NULL), class = "mongolmaps_input_error")
+  expect_error(mn_leaflet(k, fill = area_km2, legend_title = c("a", "b")), class = "mongolmaps_input_error")
+})
+
+test_that("mn_leaflet() omits khoroo-map attribution on soum-only maps", {
+  soums <- mn_soums(aimag = "Khovd")
+  m <- mn_leaflet(soums)
+  ctrl <- Filter(function(c) identical(c$method, "addControl"), m$x$calls)
+  expect_length(ctrl, 1)
+  expect_match(ctrl[[1]]$args[[1]], "COD-AB")
+  expect_no_match(ctrl[[1]]$args[[1]], "khoroo-map")
+})

@@ -79,7 +79,7 @@ mn_admin <- function(level = "aimag", within = NULL, resolution = c("low", "high
     geom <- geom[.mm_in_targets(geom$pcode, targets, units = units), ]
   }
   out <- .mm_as_mn_sf(geom, lang, units = units)
-  .mm_set_provenance(.mm_transform(out, crs, call = call), provenance)
+  .mm_set_provenance(.mm_transform(out, crs, call = call), .mm_prune_provenance(provenance, out))
 }
 
 .mm_geom <- function(layer, resolution) {

@@ -9,8 +9,14 @@
 #'   shows the English and Mongolian names, the code and the `fill` value.
 #' @param lang Language of the hover labels: `"en"`, `"mn"` or `"mns"`.
 #' @param tiles A basemap from [leaflet::providers], such as
-#'   `"CartoDB.Positron"` (default) or `"OpenStreetMap"`.
+#'   `"Esri.WorldGrayCanvas"` (default) or `"OpenStreetMap"`, or `NULL`
+#'   for no basemap tiles.
 #' @param opacity Fill opacity between 0 and 1.
+#' @param palette Colour palette for `fill`: a palette name (such as
+#'   `"viridis"` or `"RdBu"`), a vector of colours, or a `leaflet`
+#'   colour-mapping function such as [leaflet::colorNumeric()].
+#' @param legend_title Optional legend title when `fill` is mapped to a
+#'   column. Defaults to the `fill` expression.
 #'
 #' @return A `leaflet` htmlwidget.
 #' @family mapping helpers
@@ -18,9 +24,16 @@
 #' @examplesIf rlang::is_installed("leaflet")
 #' mn_leaflet()
 #' mn_leaflet(mn_khoroos(), fill = area_km2)
-mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles = "CartoDB.Positron", opacity = 0.7) {
+mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles = "Esri.WorldGrayCanvas",
+                       opacity = 0.7, palette = "viridis", legend_title = NULL) {
   rlang::check_installed("leaflet", reason = "to draw interactive maps with `mn_leaflet()`.")
   lang <- .mm_arg_lang(lang)
+  if (!is.null(tiles) && (!is.character(tiles) || length(tiles) != 1 || is.na(tiles) || !nzchar(tiles))) {
+    .mm_abort("{.arg tiles} must be a single provider name or {.code NULL}.", "input")
+  }
+  if (!is.null(legend_title) && (!is.character(legend_title) || length(legend_title) != 1 || is.na(legend_title))) {
+    .mm_abort("{.arg legend_title} must be a single string or {.code NULL}.", "input")
+  }
   x <- x %||% mn_aimags(lang = lang)
   if (!inherits(x, "sf")) {
     .mm_abort("{.arg x} must be an {.cls sf} object, not {.obj_type_friendly {x}}.", "input")
@@ -41,21 +54,27 @@ mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles =
     if (is.character(expr) && length(expr) == 1 && !expr %in% names(df)) {
       colour <- rep(expr, nrow(df))
     } else {
+      if (is.null(palette)) {
+        .mm_abort("{.arg palette} must not be {.code NULL}.", "input")
+      }
       values <- rlang::eval_tidy(fill_q, data = df)
-      pal <- if (is.numeric(values)) {
-        leaflet::colorNumeric("viridis", values, na.color = "#d9d9d9")
+      pal <- if (is.function(palette) && !is.null(attr(palette, "colorType", exact = TRUE))) {
+        palette
+      } else if (is.numeric(values)) {
+        leaflet::colorNumeric(palette, values, na.color = "#d9d9d9")
       } else {
-        leaflet::colorFactor("viridis", values, na.color = "#d9d9d9")
+        leaflet::colorFactor(palette, values, na.color = "#d9d9d9")
       }
       colour <- pal(values)
     }
   }
 
+  fill_label <- if (!is.null(values)) legend_title %||% rlang::as_label(fill_q)
   popup_q <- rlang::enquo(popup)
   popups <- if (!rlang::quo_is_null(popup_q)) {
     as.character(rlang::eval_tidy(popup_q, data = df))
   } else {
-    .mm_default_popup(df, values, if (!is.null(values)) rlang::as_label(fill_q))
+    .mm_default_popup(df, values, fill_label)
   }
 
   types <- as.character(sf::st_geometry_type(x))
@@ -63,7 +82,10 @@ mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles =
   if (length(family) > 1) {
     .mm_abort("{.arg x} mixes geometry types ({.val {family}}); map each type separately.", "input")
   }
-  m <- leaflet::addProviderTiles(leaflet::leaflet(x), tiles)
+  m <- leaflet::leaflet(x)
+  if (!is.null(tiles)) {
+    m <- leaflet::addProviderTiles(m, tiles)
+  }
   m <- if (identical(family, "POINT")) {
     leaflet::addCircleMarkers(
       m,
@@ -81,7 +103,7 @@ mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles =
     )
   }
   if (!is.null(pal)) {
-    m <- leaflet::addLegend(m, pal = pal, values = values, title = rlang::as_label(fill_q), opacity = opacity)
+    m <- leaflet::addLegend(m, pal = pal, values = values, title = fill_label, opacity = opacity)
   }
   attribution <- mn_citation(x)
   if (nzchar(attribution)) m <- leaflet::addControl(m, html = .mm_html_escape(attribution), position = "bottomleft")
