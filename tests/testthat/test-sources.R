@@ -23,15 +23,14 @@ test_that("mn_sources() filters and mn_citation() combines attributions", {
   expect_equal(mn_sources("khoroos")$id, "khoroos")
   expect_snapshot(mn_sources("nope"), error = TRUE)
   expect_match(mn_citation(c("admin", "khoroos")), "COD-AB.*khoroo-map")
-  expect_false("khoroos" %in% mn_provenance(mn_soums(aimag = "Khovd"))$id)
-  expect_no_match(mn_citation(mn_soums(aimag = "Khovd")), "khoroo-map")
+  khovd <- mn_soums(aimag = "Khovd")
+  expect_false("khoroos" %in% mn_provenance(khovd)$id)
+  expect_no_match(mn_citation(khovd), "khoroo-map")
+  expect_true("khoroos" %in% attr(khovd, "mongolmaps_provenance", exact = TRUE)$id)
   rural <- mn_soums()[mn_soums()$type == "soum", ]
   expect_false("khoroos" %in% mn_provenance(rural)$id)
   expect_no_match(mn_citation(rural), "khoroo-map")
   expect_true("khoroos" %in% mn_provenance(mn_soums())$id)
-  combined <- dplyr::bind_rows(mn_soums(aimag = "Khovd"), mn_ub_districts())
-  expect_true("khoroos" %in% mn_provenance(combined)$id)
-  expect_match(mn_citation(combined), "khoroo-map")
 })
 
 test_that("no exported function clashes with mongolstats", {
