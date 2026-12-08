@@ -1,4 +1,4 @@
-% source: man/mn_leaflet.Rd md5 1aa1a6d919b9f54eb67df5b1782af55b
+% source: man/mn_leaflet.Rd md5 a7eea036179827c1510598cd4b237817
 \title{leaflet-ээр интерактив газрын зураг}
 \description{
 Багцын дурын газрын зураг, эсвэл холбосон өгөгдлийг суурь зурагтай,
@@ -17,9 +17,20 @@
 \code{"mns"}.}
 
 \item{tiles}{\link[leaflet:providers]{leaflet::providers}-оос суурь зураг, жишээ нь
-\code{"CartoDB.Positron"} (анхдагч) эсвэл \code{"OpenStreetMap"}.}
+\code{"Esri.WorldGrayCanvas"} (анхдагч; 16-р түвшин хүртэл томруулна) эсвэл
+\code{"OpenStreetMap"} (гудамжны түвшинд илүү ойртуулах бол), эсвэл суурь
+зураггүй бол \code{NULL}.}
 
 \item{opacity}{Будгийн тунгалаг бус байдал, 0-ээс 1.}
+
+\item{palette}{\code{fill}-ийн өнгөний палитр: палитрын нэр (жишээ нь
+\code{"viridis"} эсвэл \code{"RdBu"}), өнгөний вектор, эсвэл
+\code{\link[leaflet:colorNumeric]{leaflet::colorNumeric()}} зэрэг \code{leaflet}-ийн
+өнгө оноох функц.}
+
+\item{legend_title}{\code{fill}-ийг баганад холбоход гарах тайлбарын гарчиг;
+анхдагч цонхонд утгын нэр болж харагдана. Анхдагчаар \code{fill} илэрхийллийг
+ашиглана.}
 }
 \value{
 \code{leaflet} htmlwidget.

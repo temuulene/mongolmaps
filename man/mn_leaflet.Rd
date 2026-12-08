@@ -9,8 +9,10 @@ mn_leaflet(
   fill = NULL,
   popup = NULL,
   lang = NULL,
-  tiles = "CartoDB.Positron",
-  opacity = 0.7
+  tiles = "Esri.WorldGrayCanvas",
+  opacity = 0.7,
+  palette = "viridis",
+  legend_title = NULL
 )
 }
 \arguments{
@@ -24,9 +26,19 @@ shows the English and Mongolian names, the code and the \code{fill} value.}
 \item{lang}{Language of the hover labels: \code{"en"}, \code{"mn"} or \code{"mns"}.}
 
 \item{tiles}{A basemap from \link[leaflet:providers]{leaflet::providers}, such as
-\code{"CartoDB.Positron"} (default) or \code{"OpenStreetMap"}.}
+\code{"Esri.WorldGrayCanvas"} (default; zooms up to level 16) or
+\code{"OpenStreetMap"} (for closer street-level zoom), or \code{NULL} for no
+basemap tiles.}
 
 \item{opacity}{Fill opacity between 0 and 1.}
+
+\item{palette}{Colour palette for \code{fill}: a palette name (such as
+\code{"viridis"} or \code{"RdBu"}), a vector of colours, or a \code{leaflet}
+colour-mapping function such as \code{\link[leaflet:colorNumeric]{leaflet::colorNumeric()}}.}
+
+\item{legend_title}{Optional legend title when \code{fill} is mapped to a
+column; also used as the value label in the default pop-up. Defaults to
+the \code{fill} expression.}
 }
 \value{
 A \code{leaflet} htmlwidget.

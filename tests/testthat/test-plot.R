@@ -71,6 +71,12 @@ test_that("mn_map() credits Natural Earth when context is drawn", {
   expect_match(mn_map(mn_aimags(), context = TRUE)$labels$caption, "Natural Earth")
 })
 
+test_that("mn_map() omits khoroo-map caption on soum-only maps", {
+  cap <- mn_map(mn_soums(aimag = "Khovd"))$labels$caption
+  expect_match(cap, "COD-AB")
+  expect_no_match(cap, "khoroo-map")
+})
+
 test_that("number labels work without the scales package", {
   local_mocked_bindings(is_installed = function(...) FALSE, .package = "rlang")
   expect_equal(.mm_number_labels(1234567), "1,234,567")
