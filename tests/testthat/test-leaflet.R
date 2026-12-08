@@ -78,3 +78,24 @@ test_that("mn_leaflet() omits khoroo-map attribution on soum-only maps", {
   expect_match(ctrl[[1]]$args[[1]], "COD-AB")
   expect_no_match(ctrl[[1]]$args[[1]], "khoroo-map")
 })
+
+test_that("mn_leaflet() keeps fallback attribution after rbind() or bind_rows()", {
+  combined <- dplyr::bind_rows(mn_soums(aimag = "Khovd"), mn_ub_districts())
+  m_ub <- mn_leaflet(combined)
+  ctrl_ub <- Filter(function(c) identical(c$method, "addControl"), m_ub$x$calls)
+  expect_length(ctrl_ub, 1)
+  expect_match(ctrl_ub[[1]]$args[[1]], "COD-AB")
+  expect_match(ctrl_ub[[1]]$args[[1]], "khoroo-map")
+
+  rural <- rbind(mn_soums(aimag = "Khovd"), mn_soums(aimag = "Uvs"))
+  m_rural <- mn_leaflet(rural)
+  ctrl_rural <- Filter(function(c) identical(c$method, "addControl"), m_rural$x$calls)
+  expect_length(ctrl_rural, 1)
+  expect_match(ctrl_rural[[1]]$args[[1]], "COD-AB")
+  expect_no_match(ctrl_rural[[1]]$args[[1]], "khoroo-map")
+
+  plain <- sf::st_sf(name = "box", geometry = sf::st_geometry(mn_country()))
+  m_plain <- mn_leaflet(plain)
+  ctrl_plain <- Filter(function(c) identical(c$method, "addControl"), m_plain$x$calls)
+  expect_length(ctrl_plain, 0)
+})

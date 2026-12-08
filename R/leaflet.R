@@ -107,7 +107,7 @@ mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles =
   if (!is.null(pal)) {
     m <- leaflet::addLegend(m, pal = pal, values = values, title = fill_label, opacity = opacity)
   }
-  attribution <- mn_citation(x)
+  attribution <- .mm_caption(x, context = FALSE) %||% ""
   if (nzchar(attribution)) m <- leaflet::addControl(m, html = .mm_html_escape(attribution), position = "bottomleft")
   m
 }
