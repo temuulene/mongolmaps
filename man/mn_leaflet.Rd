@@ -26,8 +26,9 @@ shows the English and Mongolian names, the code and the \code{fill} value.}
 \item{lang}{Language of the hover labels: \code{"en"}, \code{"mn"} or \code{"mns"}.}
 
 \item{tiles}{A basemap from \link[leaflet:providers]{leaflet::providers}, such as
-\code{"Esri.WorldGrayCanvas"} (default) or \code{"OpenStreetMap"}, or \code{NULL}
-for no basemap tiles.}
+\code{"Esri.WorldGrayCanvas"} (default; zooms up to level 16) or
+\code{"OpenStreetMap"} (for closer street-level zoom), or \code{NULL} for no
+basemap tiles.}
 
 \item{opacity}{Fill opacity between 0 and 1.}
 
@@ -36,7 +37,8 @@ for no basemap tiles.}
 colour-mapping function such as \code{\link[leaflet:colorNumeric]{leaflet::colorNumeric()}}.}
 
 \item{legend_title}{Optional legend title when \code{fill} is mapped to a
-column. Defaults to the \code{fill} expression.}
+column; also used as the value label in the default pop-up. Defaults to
+the \code{fill} expression.}
 }
 \value{
 A \code{leaflet} htmlwidget.

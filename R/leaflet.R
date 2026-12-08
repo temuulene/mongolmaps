@@ -9,14 +9,16 @@
 #'   shows the English and Mongolian names, the code and the `fill` value.
 #' @param lang Language of the hover labels: `"en"`, `"mn"` or `"mns"`.
 #' @param tiles A basemap from [leaflet::providers], such as
-#'   `"Esri.WorldGrayCanvas"` (default) or `"OpenStreetMap"`, or `NULL`
-#'   for no basemap tiles.
+#'   `"Esri.WorldGrayCanvas"` (default; zooms up to level 16) or
+#'   `"OpenStreetMap"` (for closer street-level zoom), or `NULL` for no
+#'   basemap tiles.
 #' @param opacity Fill opacity between 0 and 1.
 #' @param palette Colour palette for `fill`: a palette name (such as
 #'   `"viridis"` or `"RdBu"`), a vector of colours, or a `leaflet`
 #'   colour-mapping function such as [leaflet::colorNumeric()].
 #' @param legend_title Optional legend title when `fill` is mapped to a
-#'   column. Defaults to the `fill` expression.
+#'   column; also used as the value label in the default pop-up. Defaults to
+#'   the `fill` expression.
 #'
 #' @return A `leaflet` htmlwidget.
 #' @family mapping helpers

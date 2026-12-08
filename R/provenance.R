@@ -7,7 +7,9 @@
 #' @param x An object returned by mongolmaps.
 #' @param layer Optional source layer ids, as in [mn_sources()].
 #' @return `mn_provenance()`: a tibble of source metadata attached to the
-#'   object, or an empty tibble for an untagged object. `mn_vintages()`:
+#'   object, or an empty tibble for an untagged object. Records that do not
+#'   apply to the remaining rows (such as Ulaanbaatar khoroo attribution on a
+#'   soum-only subset) are omitted. `mn_vintages()`:
 #'   a catalog of currently available administrative source snapshots.
 #'   `effective_date` is missing unless independently established.
 #'   Metadata are attributes, so reconstructing objects may remove them.

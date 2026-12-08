@@ -16,7 +16,9 @@ mn_vintages(layer = NULL)
 }
 \value{
 \code{mn_provenance()}: a tibble of source metadata attached to the
-object, or an empty tibble for an untagged object. \code{mn_vintages()}:
+object, or an empty tibble for an untagged object. Records that do not
+apply to the remaining rows (such as Ulaanbaatar khoroo attribution on a
+soum-only subset) are omitted. \code{mn_vintages()}:
 a catalog of currently available administrative source snapshots.
 \code{effective_date} is missing unless independently established.
 Metadata are attributes, so reconstructing objects may remove them.
