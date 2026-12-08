@@ -36,7 +36,13 @@
   and
   [`mn_citation()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_sources.md)
   no longer attach `khoroo-map` attribution to soum-only maps that
-  exclude Ulaanbaatar districts.
+  exclude Ulaanbaatar districts, and
+  [`mn_leaflet()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_leaflet.md)
+  now falls back to `pcode`/`type` attribution (matching
+  [`mn_map()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_map.md))
+  when provenance attributes are stripped by
+  [`rbind()`](https://rdrr.io/r/base/cbind.html) or
+  [`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html).
 - Remote 90 m elevation and 10 m land cover reads no longer stop when
   the connectivity probe fails on networks where HTTPS still works.
 - [`mn_cache_clear()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_cache_dir.md)
