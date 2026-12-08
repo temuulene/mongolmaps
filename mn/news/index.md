@@ -26,8 +26,17 @@
   gain `lang`, and all OpenStreetMap layers follow
   `getOption("mongolmaps.lang")`, as documented.
 - [`mn_leaflet()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_leaflet.md)
-  draws point and line layers, not only polygons, and gives a clear
-  error for empty layers or layers that mix geometry types.
+  now defaults to keyless `"Esri.WorldGrayCanvas"` basemap tiles
+  (instead of `"CartoDB.Positron"`), accepts `tiles = NULL` for a
+  tile-free background, and gains `palette` and `legend_title`
+  arguments. It also draws point and line layers, not only polygons, and
+  gives a clear error for empty layers or layers that mix geometry
+  types.
+- [`mn_provenance()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_provenance.md)
+  and
+  [`mn_citation()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_sources.md)
+  no longer attach `khoroo-map` attribution to soum-only maps that
+  exclude Ulaanbaatar districts.
 - Remote 90 m elevation and 10 m land cover reads no longer stop when
   the connectivity probe fails on networks where HTTPS still works.
 - [`mn_cache_clear()`](https://temuulene.github.io/mongolmaps/mn/reference/mn_cache_dir.md)

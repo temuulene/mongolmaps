@@ -62,7 +62,9 @@
 <li>
 <code><a href="../reference/mn_roads.html">mn_roads()</a></code>, <code><a href="../reference/mn_roads.html">mn_railways()</a></code> and <code><a href="../reference/mn_roads.html">mn_airports()</a></code> gain <code>lang</code>, and all OpenStreetMap layers follow <code>getOption("mongolmaps.lang")</code>, as documented.</li>
 <li>
-<code><a href="../reference/mn_leaflet.html">mn_leaflet()</a></code> draws point and line layers, not only polygons, and gives a clear error for empty layers or layers that mix geometry types.</li>
+<code><a href="../reference/mn_leaflet.html">mn_leaflet()</a></code> now defaults to keyless <code>"Esri.WorldGrayCanvas"</code> basemap tiles (instead of <code>"CartoDB.Positron"</code>), accepts <code>tiles = NULL</code> for a tile-free background, and gains <code>palette</code> and <code>legend_title</code> arguments. It also draws point and line layers, not only polygons, and gives a clear error for empty layers or layers that mix geometry types.</li>
+<li>
+<code><a href="../reference/mn_provenance.html">mn_provenance()</a></code> and <code><a href="../reference/mn_sources.html">mn_citation()</a></code> no longer attach <code>khoroo-map</code> attribution to soum-only maps that exclude Ulaanbaatar districts.</li>
 <li>Remote 90 m elevation and 10 m land cover reads no longer stop when the connectivity probe fails on networks where HTTPS still works.</li>
 <li>
 <code><a href="../reference/mn_cache_dir.html">mn_cache_clear()</a></code> rejects unknown layers, <code><a href="../reference/mn_cache_dir.html">mn_cache_list()</a></code> names the layer of unpacked archive files, and <code><a href="../reference/mn_cache_dir.html">mn_cache_verify()</a></code> returns unnamed columns.</li>
