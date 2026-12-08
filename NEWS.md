@@ -21,7 +21,10 @@
   point and line layers, not only polygons, and gives a clear error for empty
   layers or layers that mix geometry types.
 * `mn_provenance()` and `mn_citation()` no longer attach `khoroo-map`
-  attribution to soum-only maps that exclude Ulaanbaatar districts.
+  attribution to soum-only maps that exclude Ulaanbaatar districts, and
+  `mn_leaflet()` now falls back to `pcode`/`type` attribution (matching
+  `mn_map()`) when provenance attributes are stripped by `rbind()` or
+  `dplyr::bind_rows()`.
 * Remote 90 m elevation and 10 m land cover reads no longer stop when the
   connectivity probe fails on networks where HTTPS still works.
 * `mn_cache_clear()` rejects unknown layers, `mn_cache_list()` names the layer
