@@ -47,9 +47,9 @@ mn_map(
 
 - fill:
 
-  Column to colour the polygons by (unquoted), or a single colour such
-  as `"steelblue"`. Numbers get a continuous viridis scale; text and
-  factors get a discrete one.
+  Column to colour the map by (unquoted or as a string), or a single
+  colour such as `"steelblue"`. Numbers get a continuous viridis scale;
+  text and factors get a discrete one.
 
 - trans:
 

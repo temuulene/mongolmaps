@@ -26,7 +26,7 @@ mn_leaflet(
 
 - fill:
 
-  Column to colour by (unquoted), or a single colour.
+  Column to colour by (unquoted or as a string), or a single colour.
 
 - popup:
 
