@@ -84,6 +84,8 @@
 <li>Errors from internal checks now name the function you called.</li>
 <li>Fixed shifted raster pixels across empty rows or columns, including terrain maps of detached Ulaanbaatar districts. Empty cells remain transparent.</li>
 <li>Reworked all English and Mongolian guides with clearer examples, readable legends, complete district charts and an interactive khoroo map. Website builds now check figures, image files, article links and unexpected warnings.</li>
+<li>
+<code><a href="../reference/mn_join.html">mn_join()</a></code>, <code><a href="../reference/mn_match.html">mn_match()</a></code> and <code><a href="../reference/mn_erase_water.html">mn_erase_water()</a></code> are faster, with the same results. Codes no longer go through name matching, name lookups use an index, and only units that contain water are cut.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="mongolmaps-020">mongolmaps 0.2.0<a class="anchor" aria-label="anchor" href="#mongolmaps-020"></a></h2><p class="text-muted">CRAN release: 2026-10-25</p>

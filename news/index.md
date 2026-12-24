@@ -81,6 +81,13 @@
   readable legends, complete district charts and an interactive khoroo
   map. Website builds now check figures, image files, article links and
   unexpected warnings.
+- [`mn_join()`](https://temuulene.github.io/mongolmaps/reference/mn_join.md),
+  [`mn_match()`](https://temuulene.github.io/mongolmaps/reference/mn_match.md)
+  and
+  [`mn_erase_water()`](https://temuulene.github.io/mongolmaps/reference/mn_erase_water.md)
+  are faster, with the same results. Codes no longer go through name
+  matching, name lookups use an index, and only units that contain water
+  are cut.
 
 ## mongolmaps 0.2.0
 
