@@ -201,8 +201,12 @@ mn_match <- function(x,
   pairs$distance[code_hit] <- 0L
 
   priority <- if (is.null(levels)) .mm_level_priority else intersect(.mm_level_priority, levels)
-  keys <- .mm_key(pairs$x)
-  hints <- .mm_type_hint(pairs$x)
+  # Only values that are not codes need a name key.
+  by_name <- is.na(pairs$status)
+  names_todo <- unique(pairs$x[by_name])
+  slot <- match(pairs$x, names_todo)
+  keys <- .mm_key(names_todo)[slot]
+  hints <- .mm_type_hint(names_todo)[slot]
 
   # Names: exact key lookup.
   for (i in which(is.na(pairs$status))) {
@@ -247,20 +251,34 @@ mn_match <- function(x,
   is.null(targets) || .mm_in_targets(pcode, targets, include_self = FALSE)
 }
 
-# Aliases in scope: the wanted levels, inside `within`, and of the type the
-# name hints at (when that leaves anything).
-.mm_scope <- function(a, priority, within_pcode, hint, scope = NULL) {
-  a <- a[a$level %in% priority, ]
-  if (!is.null(scope)) a <- a[.mm_in_targets(a$pcode, scope), ]
+# The alias table as plain vectors, with the rows of each key looked up once.
+.mm_alias_index <- function() {
+  if (is.null(.mm_env$aliases)) {
+    a <- .mm_aliases
+    .mm_env$aliases <- list(
+      pcode = a$pcode, level = a$level, key = a$key, alias = a$alias,
+      type = .mm_units$type[match(a$pcode, .mm_units$pcode)],
+      rows = split(seq_along(a$key), a$key)
+    )
+  }
+  .mm_env$aliases
+}
+
+# Aliases in scope: of the rows `i`, those at the wanted levels, inside
+# `within`, and of the type the name hints at (when that leaves anything).
+.mm_scope <- function(i, priority, within_pcode, hint, scope = NULL) {
+  a <- .mm_alias_index()
+  i <- i[a$level[i] %in% priority]
+  if (!is.null(scope)) i <- i[.mm_in_targets(a$pcode[i], scope)]
   targets <- .mm_within_targets(within_pcode)
-  if (!is.null(targets) && nrow(a)) {
-    a <- a[.mm_in_targets(a$pcode, targets, include_self = FALSE), ]
+  if (!is.null(targets) && length(i)) {
+    i <- i[.mm_in_targets(a$pcode[i], targets, include_self = FALSE)]
   }
-  if (!is.null(hint) && nrow(a)) {
-    typed <- .mm_units$type[match(a$pcode, .mm_units$pcode)] %in% hint
-    if (any(typed)) a <- a[typed, ]
+  if (!is.null(hint) && length(i)) {
+    typed <- a$type[i] %in% hint
+    if (any(typed)) i <- i[typed]
   }
-  a
+  i
 }
 
 # Distinct pcodes for an exact key, taken from the first level (in priority
@@ -269,12 +287,14 @@ mn_match <- function(x,
   if (is.na(key) || key == "") {
     return(character())
   }
-  a <- .mm_scope(.mm_aliases[.mm_aliases$key == key, ], priority, within_pcode, hint, scope)
-  if (!nrow(a)) {
+  a <- .mm_alias_index()
+  rows <- a$rows[match(key, names(a$rows))][[1]]
+  i <- .mm_scope(rows, priority, within_pcode, hint, scope)
+  if (!length(i)) {
     return(character())
   }
-  top <- priority[priority %in% a$level][1]
-  unique(a$pcode[a$level == top])
+  top <- priority[priority %in% a$level[i]][1]
+  unique(a$pcode[i][a$level[i] == top])
 }
 
 .mm_fuzzy <- function(key, priority, within_pcode, hint, max_dist, scope = NULL) {
@@ -282,10 +302,12 @@ mn_match <- function(x,
   if (is.na(key) || key == "") {
     return(none)
   }
-  a <- .mm_scope(.mm_aliases, priority, within_pcode, hint, scope)
-  if (!nrow(a)) {
+  a <- .mm_alias_index()
+  i <- .mm_scope(seq_along(a$key), priority, within_pcode, hint, scope)
+  if (!length(i)) {
     return(none)
   }
+  a <- list(pcode = a$pcode[i], level = a$level[i], key = a$key[i], alias = a$alias[i])
   d <- as.vector(utils::adist(key, a$key))
   thr <- max_dist %||% .mm_fuzzy_threshold(key)
   best <- min(d)
@@ -300,14 +322,14 @@ mn_match <- function(x,
   if (best > thr) {
     return(list(pcode = character(), alias = NA_character_, suggestion = suggestion))
   }
-  hits <- a[d == best, ]
-  top <- priority[priority %in% hits$level][1]
-  hits <- hits[hits$level == top, ]
-  pc <- unique(hits$pcode)
+  hits <- which(d == best)
+  top <- priority[priority %in% a$level[hits]][1]
+  hits <- hits[a$level[hits] == top]
+  pc <- unique(a$pcode[hits])
   if (length(pc) != 1) {
     return(list(pcode = character(), alias = NA_character_, suggestion = .mm_describe(pc)))
   }
-  list(pcode = pc, alias = hits$alias[1], suggestion = NA_character_, distance = as.integer(best))
+  list(pcode = pc, alias = a$alias[hits][1], suggestion = NA_character_, distance = as.integer(best))
 }
 
 # "Khovd (MN84)" style labels for messages.
@@ -365,7 +387,8 @@ mn_match <- function(x,
 .mm_match_details <- function(res) {
   out <- tibble::as_tibble(res)
   out$row <- seq_len(nrow(out))
-  out$key <- .mm_key(out$x)
+  distinct <- unique(out$x)
+  out$key <- .mm_key(distinct)[match(out$x, distinct)]
   out$name_en <- .mm_units$name_en[match(out$pcode, .mm_units$pcode)]
   out[c("row", "x", "key", "within_pcode", "pcode", "name_en", "status", "alias", "distance", "candidates", "suggestion")]
 }
