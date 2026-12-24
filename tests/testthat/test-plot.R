@@ -131,6 +131,8 @@ test_that("mn_map() accepts column names and colours as strings or variables", {
   one <- aimags[1, ]
   expect_s3_class(mn_map(one, fill = name_en)$scales$get_scales("fill"), "ScaleDiscrete")
   expect_s3_class(mn_map(one, fill = one$name_en)$scales$get_scales("fill"), "ScaleDiscrete")
+  place <- one$name_en
+  expect_s3_class(mn_map(one, fill = place)$scales$get_scales("fill"), "ScaleDiscrete")
   expect_equal(ggplot2::layer_data(mn_map(one, fill = colour))$fill, "steelblue")
   expect_equal(unique(ggplot2::layer_data(mn_map(aimags, fill = NA))$fill), "grey85")
 })

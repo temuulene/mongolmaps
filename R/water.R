@@ -31,7 +31,16 @@ mn_erase_water <- function(x, water = NULL, min_area_km2 = 0) {
     wet <- wet[lengths(sf::st_intersects(wet, area)) > 0, ]
     if (nrow(wet)) {
       mask <- sf::st_union(sf::st_geometry(wet))
-      geom <- lapply(sf::st_geometry(area), function(g) {
+      shapes <- sf::st_geometry(area)
+      # Polygons without water keep their shape. st_make_valid() can collapse
+      # a polygon to a line, which goes the same way as wet units.
+      keep <- sf::st_geometry_type(shapes) %in% c("POLYGON", "MULTIPOLYGON") &
+        !sf::st_is_empty(shapes) & lengths(sf::st_intersects(shapes, wet)) == 0
+      geom <- lapply(seq_along(shapes), function(i) {
+        g <- shapes[[i]]
+        if (keep[i]) {
+          return(sf::st_cast(g, "MULTIPOLYGON"))
+        }
         d <- suppressWarnings(sf::st_difference(sf::st_sfc(g, crs = sf::st_crs(area)), mask))
         # Invalid or touching inputs can give a collection with lines or points.
         if (any(sf::st_geometry_type(d) %in% c("GEOMETRY", "GEOMETRYCOLLECTION"))) {

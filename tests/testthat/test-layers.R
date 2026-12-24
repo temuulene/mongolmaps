@@ -35,3 +35,25 @@ test_that("context layers are sf objects near Mongolia", {
   expect_setequal(mn_neighbours()$iso3, c("RUS", "CHN", "KAZ"))
   expect_equal(sf::st_crs(mn_rivers(crs = "albers")), mn_crs("albers"))
 })
+
+test_that("mn_erase_water() leaves units without water unchanged", {
+  x <- mn_soums(crs = "albers")
+  out <- mn_erase_water(x)
+  wet <- sf::st_transform(sf::st_make_valid(mn_lakes()), sf::st_crs(x))
+  dry <- lengths(sf::st_intersects(x, wet)) == 0
+  land <- as.numeric(sf::st_area(x)) / 1e6
+  expect_true(any(dry) && !all(dry))
+  expect_equal(out$pcode, x$pcode)
+  expect_equal(out$land_area_km2[dry], land[dry])
+  expect_true(all(out$land_area_km2[!dry] < land[!dry]))
+})
+
+test_that("mn_erase_water() returns empty units for collapsed polygons", {
+  flat <- sf::st_polygon(list(rbind(c(0, 0), c(1000, 0), c(2000, 0), c(0, 0))))
+  square <- sf::st_polygon(list(rbind(c(0, 0), c(1000, 0), c(1000, 1000), c(0, 1000), c(0, 0))))
+  x <- sf::st_sf(id = 1:2, geometry = sf::st_sfc(flat, square, crs = mn_crs("albers")))
+  out <- mn_erase_water(x, water = mn_aimags(region = "Khovd"))
+  expect_equal(out$land_area_km2, c(0, 1))
+  out <- mn_erase_water(x[1, ], water = mn_country())
+  expect_true(sf::st_is_empty(out))
+})

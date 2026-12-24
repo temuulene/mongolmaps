@@ -30,11 +30,15 @@
 # TRUE where the unit lies inside one of `targets` (or is one of them, when
 # `include_self` is TRUE).
 .mm_in_targets <- function(pcodes, targets, include_self = TRUE, units = .mm_units) {
-  u <- units[match(pcodes, units$pcode), ]
-  inside <- u$parent_pcode %in% targets |
-    (u$region_pcode %in% targets & u$region_pcode != pcodes) |
-    (u$aimag_pcode %in% targets & u$aimag_pcode != pcodes) |
-    (u$soum_pcode %in% targets & u$soum_pcode != pcodes) |
+  # Plain vectors: subsetting the whole table for each value is slow.
+  row <- match(pcodes, units$pcode)
+  region <- units$region_pcode[row]
+  aimag <- units$aimag_pcode[row]
+  soum <- units$soum_pcode[row]
+  inside <- units$parent_pcode[row] %in% targets |
+    (region %in% targets & region != pcodes) |
+    (aimag %in% targets & aimag != pcodes) |
+    (soum %in% targets & soum != pcodes) |
     ("MN" %in% targets & pcodes != "MN")
   inside <- inside %in% TRUE
   if (include_self) inside <- inside | pcodes %in% targets
