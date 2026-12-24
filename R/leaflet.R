@@ -4,7 +4,8 @@
 #' web map with a basemap, hover labels and click pop-ups.
 #'
 #' @param x An `sf` object; defaults to the aimags.
-#' @param fill Column to colour by (unquoted), or a single colour.
+#' @param fill Column to colour by (unquoted or as a string), or a single
+#'   colour.
 #' @param popup Column with pop-up text (unquoted). By default the pop-up
 #'   shows the English and Mongolian names, the code and the `fill` value.
 #' @param lang Language of the hover labels: `"en"`, `"mn"` or `"mns"`.
@@ -47,34 +48,40 @@ mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles =
   labels <- if (all(c("name_en", "name_mn", "name_mns") %in% names(df))) .mm_name_for_lang(df, lang) else df[["name"]]
   labels <- labels %||% rep("", nrow(df))
 
-  fill_q <- rlang::enquo(fill)
+  fill_map <- .mm_resolve_mapping(rlang::enquo(fill), df)
   colour <- rep("#3182bd", nrow(df))
   pal <- NULL
   values <- NULL
-  if (!rlang::quo_is_null(fill_q)) {
-    expr <- rlang::quo_get_expr(fill_q)
-    if (is.character(expr) && length(expr) == 1 && !expr %in% names(df)) {
-      colour <- rep(expr, nrow(df))
-    } else {
-      if (is.null(palette)) {
-        .mm_abort("{.arg palette} must not be {.code NULL}.", "input")
-      }
-      values <- rlang::eval_tidy(fill_q, data = df)
-      pal <- if (is.function(palette) && !is.null(attr(palette, "colorType", exact = TRUE))) {
-        palette
-      } else if (is.numeric(values)) {
-        leaflet::colorNumeric(palette, values, na.color = "#d9d9d9")
-      } else {
-        leaflet::colorFactor(palette, values, na.color = "#d9d9d9")
-      }
-      colour <- pal(values)
+  shown <- NULL
+  if (fill_map$kind == "value") {
+    colour <- rep(as.character(fill_map$value), nrow(df))
+  } else if (fill_map$kind == "column") {
+    if (is.null(palette)) {
+      .mm_abort("{.arg palette} must not be {.code NULL}.", "input")
     }
+    values <- fill_map$value
+    shown <- values
+    if (is.function(palette) && !is.null(attr(palette, "colorType", exact = TRUE))) {
+      pal <- palette
+    } else {
+      # Infinite values have no place on a colour scale; draw them as missing.
+      if (is.numeric(values)) shown <- replace(values, !is.finite(values), NA)
+      # A palette cannot be built from no data, so leave out the legend too.
+      if (!all(is.na(shown))) {
+        pal <- if (is.numeric(shown)) {
+          leaflet::colorNumeric(palette, shown, na.color = "#d9d9d9")
+        } else {
+          leaflet::colorFactor(palette, shown, na.color = "#d9d9d9")
+        }
+      }
+    }
+    colour <- if (is.null(pal)) rep("#d9d9d9", nrow(df)) else pal(shown)
   }
 
-  fill_label <- if (!is.null(values)) legend_title %||% rlang::as_label(fill_q)
-  popup_q <- rlang::enquo(popup)
-  popups <- if (!rlang::quo_is_null(popup_q)) {
-    as.character(rlang::eval_tidy(popup_q, data = df))
+  fill_label <- if (!is.null(values)) legend_title %||% rlang::as_label(fill_map$quo)
+  popup_map <- .mm_resolve_mapping(rlang::enquo(popup), df)
+  popups <- if (popup_map$kind != "none") {
+    as.character(popup_map$value)
   } else {
     .mm_default_popup(df, values, fill_label)
   }
@@ -105,7 +112,7 @@ mn_leaflet <- function(x = NULL, fill = NULL, popup = NULL, lang = NULL, tiles =
     )
   }
   if (!is.null(pal)) {
-    m <- leaflet::addLegend(m, pal = pal, values = values, title = fill_label, opacity = opacity)
+    m <- leaflet::addLegend(m, pal = pal, values = shown, title = fill_label, opacity = opacity)
   }
   attribution <- .mm_caption(x, context = FALSE) %||% ""
   if (nzchar(attribution)) m <- leaflet::addControl(m, html = .mm_html_escape(attribution), position = "bottomleft")

@@ -203,7 +203,11 @@ mn_join <- function(data,
     if (strict || duplicates == "error") .mm_abort(msg, "join_duplicate") else .mm_warn(msg, "join_duplicate")
   }
   clash <- intersect(names(data), c(names(bnd), "geometry"))
-  names(data)[names(data) %in% clash] <- paste0(names(data)[names(data) %in% clash], ".data")
+  for (old in clash) {
+    new <- paste0(old, ".data")
+    while (new %in% names(data)) new <- paste0(new, ".data")
+    names(data)[names(data) == old] <- new
+  }
   names(data)[names(data) == "..pcode"] <- "pcode"
   out <- dplyr::left_join(bnd, data, by = dplyr::join_by("pcode"), relationship = "one-to-many")
   out <- .mm_set_provenance(.mm_transform(out, crs), mn_provenance(bnd))

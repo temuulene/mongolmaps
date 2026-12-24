@@ -82,3 +82,9 @@ test_that("bundled layers use this system's definition of EPSG:4326", {
   expect_equal(sf::st_crs(mn_settlements()), sf::st_crs(4326))
   expect_equal(sf::st_crs(mn_neighbours()), sf::st_crs(4326))
 })
+
+test_that("mn_aimags() reads `region` as a region, not a soum of the same name", {
+  expect_equal(mn_aimags(region = "Khangai")$pcode, mn_aimags(region = "Khangai region")$pcode)
+  expect_equal(nrow(mn_aimags(region = "Khangai")), 6)
+  expect_error(mn_aimags(region = "MN8401"), class = "mongolmaps_input_error")
+})

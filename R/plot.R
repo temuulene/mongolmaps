@@ -10,8 +10,8 @@
 #'   [mn_khoroos()] or [mn_join()], or a `terra` raster such as
 #'   [mn_elevation()], [mn_landcover()] or [mn_population()]. Defaults to
 #'   the aimags.
-#' @param fill Column to colour the polygons by (unquoted), or a single
-#'   colour such as `"steelblue"`. Numbers get a continuous viridis scale;
+#' @param fill Column to colour the map by (unquoted or as a string), or a
+#'   single colour such as `"steelblue"`. Numbers get a continuous viridis scale;
 #'   text and factors get a discrete one.
 #' @param trans Transformation of a numeric `fill` scale, such as `"log10"`
 #'   or `"sqrt"`. Useful when Ulaanbaatar dwarfs everything else.
@@ -76,10 +76,11 @@ mn_map <- function(x = NULL,
   if (!inherits(x, "sf")) {
     .mm_abort("{.arg x} must be an {.cls sf} object or a {.cls SpatRaster}, not {.obj_type_friendly {x}}.", "input")
   }
+  if (!nrow(x)) .mm_abort("{.arg x} has no rows to map.", "input")
   crs <- .mm_resolve_crs(crs) %||% .mm_auto_crs(x)
   x <- sf::st_transform(x, crs)
 
-  fill_q <- rlang::enquo(fill)
+  fill_map <- .mm_resolve_mapping(rlang::enquo(fill), sf::st_drop_geometry(x))
   layers <- list()
   # Context layers are cropped to a frame around `x` rather than limited by
   # the coordinate system, so users can add their own layers freely.
@@ -90,7 +91,7 @@ mn_map <- function(x = NULL,
       ggplot2::geom_sf(data = crop(mn_neighbours()), fill = "grey92", colour = "white", linewidth = 0.3)
     ))
   }
-  layers <- c(layers, .mm_fill_layers(x, fill_q, trans, limits, breaks, bins, midpoint))
+  layers <- c(layers, .mm_fill_layers(x, fill_map, trans, limits, breaks, bins, midpoint))
   if (context) {
     layers <- c(layers, list(
       ggplot2::geom_sf(data = crop(mn_lakes()), fill = "#a6cee3", colour = NA),
@@ -98,20 +99,19 @@ mn_map <- function(x = NULL,
     ))
   }
 
-  label_q <- rlang::enquo(label)
-  if (!rlang::quo_is_null(label_q) && !isFALSE(rlang::quo_get_expr(label_q))) {
-    layers <- c(layers, list(.mm_label_layer(x, label_q, lang, label_size)))
+  label_map <- .mm_resolve_mapping(rlang::enquo(label), sf::st_drop_geometry(x), flags = TRUE)
+  if (label_map$kind == "column" || (label_map$kind == "value" && !isFALSE(label_map$value))) {
+    layers <- c(layers, list(.mm_label_layer(x, label_map, lang, label_size)))
   }
 
   cap <- if (isTRUE(caption)) .mm_caption(x, context) else if (is.character(caption)) caption
-  if (!isFALSE(caption) && !is.null(na_label) && !rlang::quo_is_null(fill_q)) {
-    v <- tryCatch(rlang::eval_tidy(fill_q, sf::st_drop_geometry(x)), error = function(e) NULL)
-    if (anyNA(v)) cap <- paste(c(cap, paste0("Grey: ", na_label)), collapse = "; ")
+  if (!isFALSE(caption) && !is.null(na_label) && fill_map$kind == "column") {
+    if (anyNA(fill_map$value)) cap <- paste(c(cap, paste0("Grey: ", na_label)), collapse = "; ")
   }
   ggplot2::ggplot() +
     layers +
     ggplot2::coord_sf(crs = crs, datum = NA, expand = !context, default = TRUE) +
-    ggplot2::labs(title = title, caption = cap, fill = if (!rlang::quo_is_null(fill_q)) rlang::as_label(fill_q)) +
+    ggplot2::labs(title = title, caption = cap, fill = if (fill_map$kind == "column") rlang::as_label(fill_map$quo)) +
     theme_mn()
 }
 
@@ -172,7 +172,7 @@ mn_label_points <- function(x) {
   }
   crs <- sf::st_crs(x)
   layer <- if ("level" %in% names(x)) {
-    c(country = "country", region = "region", aimag = "aimag", soum = "soum", bag = "khoroo")[x$level]
+    c(country = "country", region = "region", aimag = "aimag", soum = "soum", bag = "khoroo")[as.character(x$level)]
   } else {
     rep(NA_character_, nrow(x))
   }
@@ -204,17 +204,27 @@ mn_label_points <- function(x) {
   if (small && central) mn_crs("utm") else mn_crs("albers")
 }
 
-.mm_fill_layers <- function(x, fill_q, trans = "identity", limits = NULL, breaks = NULL, bins = NULL, midpoint = NULL,
+.mm_fill_layers <- function(x, fill_map, trans = "identity", limits = NULL, breaks = NULL, bins = NULL, midpoint = NULL,
                             call = rlang::caller_env()) {
   border <- if (nrow(x) > 150) 0.1 else 0.25
-  if (rlang::quo_is_null(fill_q)) {
+  if (fill_map$kind == "none") {
     return(list(ggplot2::geom_sf(data = x, fill = "grey95", colour = "grey40", linewidth = border)))
   }
-  expr <- rlang::quo_get_expr(fill_q)
-  if (is.character(expr) && length(expr) == 1 && !expr %in% names(x)) {
-    return(list(ggplot2::geom_sf(data = x, fill = expr, colour = "white", linewidth = border)))
+  types <- as.character(sf::st_geometry_type(x))
+  is_line <- all(types %in% c("LINESTRING", "MULTILINESTRING"))
+  is_point <- all(types %in% c("POINT", "MULTIPOINT"))
+  if (fill_map$kind == "value") {
+    colour <- as.character(fill_map$value)
+    return(list(if (is_line) {
+      ggplot2::geom_sf(data = x, colour = colour, linewidth = 0.4)
+    } else if (is_point) {
+      ggplot2::geom_sf(data = x, fill = colour, colour = "white", shape = 21, size = 2)
+    } else {
+      ggplot2::geom_sf(data = x, fill = colour, colour = "white", linewidth = border)
+    }))
   }
-  values <- rlang::eval_tidy(fill_q, data = sf::st_drop_geometry(x))
+  fill_q <- fill_map$quo
+  values <- fill_map$value
   if (!is.null(bins)) {
     if (!is.numeric(values)) .mm_abort("Binning requires numeric fill values.", "input", call = call)
     if (!is.null(midpoint)) {
@@ -231,7 +241,16 @@ mn_label_points <- function(x) {
     if (!is.numeric(cuts) || length(cuts) < 2 || anyNA(cuts) || is.unsorted(cuts, strictly = TRUE)) {
       .mm_abort("Bin cut points must be increasing numeric values.", "input", call = call)
     }
-    x$..fill_bin <- cut(values, cuts, include.lowest = TRUE, ordered_result = TRUE)
+    x$..fill_bin <- cut(values, cuts, include.lowest = TRUE, ordered_result = TRUE, dig.lab = .mm_cut_digits(cuts))
+    n_out <- sum(!is.na(values) & is.na(x$..fill_bin)) # nolint object_usage_linter. Used in the cli message.
+    if (n_out && length(bins) > 1) {
+      .mm_warn(
+        c("{n_out} value{?s} {?lies/lie} outside {.arg bins} and {?is/are} drawn as missing.",
+          "i" = "Extend the cut points, for example with {.code -Inf} or {.code Inf}."
+        ),
+        "outside_bins"
+      )
+    }
     fill_q <- rlang::new_quosure(quote(..fill_bin), rlang::empty_env())
     values <- x$..fill_bin
     limits <- levels(values)
@@ -257,22 +276,42 @@ mn_label_points <- function(x) {
     if (!is.null(breaks)) args$breaks <- breaks
     scale <- do.call(ggplot2::scale_fill_viridis_d, args)
   }
-  list(ggplot2::geom_sf(data = x, ggplot2::aes(fill = !!fill_q), colour = "white", linewidth = border), scale)
+  # Lines have no fill, and default point shapes ignore it.
+  layer <- if (is_line) {
+    ggplot2::geom_sf(data = x, ggplot2::aes(fill = !!fill_q, colour = ggplot2::after_scale(.data$fill)), linewidth = 0.4)
+  } else if (is_point) {
+    ggplot2::geom_sf(data = x, ggplot2::aes(fill = !!fill_q), colour = "white", shape = 21, size = 2)
+  } else {
+    ggplot2::geom_sf(data = x, ggplot2::aes(fill = !!fill_q), colour = "white", linewidth = border)
+  }
+  list(layer, scale)
+}
+
+# Digits that print cut points as given ("12345", not "1.23e+04"). Computed
+# cuts such as 1/3 have no short form and are rounded to four digits, or to
+# whole numbers when those are longer.
+.mm_cut_digits <- function(cuts) {
+  x <- abs(cuts[is.finite(cuts) & cuts != 0])
+  if (!length(x)) {
+    return(3L)
+  }
+  as_given <- vapply(1:10, function(d) all(abs(signif(x, d) - x) <= 1e-12 * x), logical(1))
+  digits <- if (any(as_given)) which(as_given)[1] else 4L
+  min(15L, max(3L, digits, floor(log10(max(x))) + 1L))
 }
 
 .mm_number_labels <- function(x) {
   if (rlang::is_installed("scales")) scales::label_comma()(x) else format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
 }
 
-.mm_label_layer <- function(x, label_q, lang, size) {
+.mm_label_layer <- function(x, label_map, lang, size) {
   pts <- mn_label_points(x)
-  expr <- rlang::quo_get_expr(label_q)
-  pts$..label <- if (isTRUE(expr)) {
+  pts$..label <- if (label_map$kind == "value" && isTRUE(label_map$value)) {
     is_khoroo <- "type" %in% names(pts) & pts$type %in% "khoroo"
     nm <- if (all(c("name_en", "name_mn", "name_mns") %in% names(pts))) .mm_name_for_lang(pts, lang) else pts$name
     ifelse(is_khoroo, as.character(pts$number), nm)
   } else {
-    as.character(rlang::eval_tidy(label_q, data = sf::st_drop_geometry(pts)))
+    as.character(label_map$value)
   }
   # With ggrepel, labels are nudged apart where small units crowd together.
   if (rlang::is_installed("ggrepel")) {

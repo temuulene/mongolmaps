@@ -122,3 +122,13 @@ test_that("water erasing keeps polygon parts when the difference is a collection
   expect_equal(as.character(sf::st_geometry_type(y)), "MULTIPOLYGON")
   expect_length(sf::st_geometry(y)[[1]], 2)
 })
+
+test_that("inset maps resolve string columns and colours from variables", {
+  skip_if_not_installed("patchwork")
+  colour <- "steelblue"
+  expect_s3_class(mn_map_ub(fill = colour), "patchwork")
+  x <- mn_ub_districts()
+  scale <- function(fill) .mm_panel_scale(list(x), rlang::enquo(fill), NULL, NULL, list())
+  expect_equal(scale("area_km2")$limits, range(x$area_km2))
+  expect_null(scale(colour)$limits)
+})

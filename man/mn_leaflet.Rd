@@ -18,7 +18,8 @@ mn_leaflet(
 \arguments{
 \item{x}{An \code{sf} object; defaults to the aimags.}
 
-\item{fill}{Column to colour by (unquoted), or a single colour.}
+\item{fill}{Column to colour by (unquoted or as a string), or a single
+colour.}
 
 \item{popup}{Column with pop-up text (unquoted). By default the pop-up
 shows the English and Mongolian names, the code and the \code{fill} value.}

@@ -42,7 +42,9 @@ mn_regions <- function(resolution = c("low", "high"), lang = NULL, crs = NULL, b
 #' mn_aimags(lang = "mn")
 mn_aimags <- function(region = NULL, resolution = c("low", "high"), lang = NULL, crs = NULL, boundary_version = NULL) {
   .mm_check_boundary_version(boundary_version)
-  mn_admin("aimag", within = region, resolution = resolution, lang = lang, crs = crs)
+  # "Khangai" is also a soum, which contains no aimags.
+  targets <- .mm_resolve_within(region, levels = c("aimag", "region", "country"), arg = "region")
+  mn_admin("aimag", within = targets, resolution = resolution, lang = lang, crs = crs)
 }
 
 #' Soums of Mongolia and districts of Ulaanbaatar
