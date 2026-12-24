@@ -1,16 +1,54 @@
-# mongolmaps (development version)
+# mongolmaps 0.3.0
+
+## Changes in behaviour
+
+* `mn_leaflet()` now defaults to keyless `"Esri.WorldGrayCanvas"` basemap tiles
+  instead of `"CartoDB.Positron"`.
+* Using `bins` with `midpoint` is now an error instead of silently ignoring
+  `midpoint`, and values outside explicit cut points now give a warning.
+* `mn_cache_clear()` rejects unknown layers.
+
+## New features
+
+* `mn_leaflet()` gains `palette` and `legend_title` arguments and accepts
+  `tiles = NULL` for a tile-free background. It also draws point and line
+  layers, not only polygons.
+* `mn_roads()`, `mn_railways()` and `mn_airports()` gain `lang`, and all
+  OpenStreetMap layers follow `getOption("mongolmaps.lang")`, as documented.
+* `mn_join()`, `mn_match()` and `mn_erase_water()` are faster, with the same
+  results. Codes no longer go through name matching, name lookups use an index,
+  and only units that contain water are cut.
+* Reworked all English and Mongolian guides with clearer examples, readable
+  legends, complete district charts and an interactive khoroo map.
+
+## Bug fixes in maps
 
 * `mn_map()`, `mn_leaflet()` and the inset maps now accept a column name as a
   string (`fill = "area_km2"`) and a colour or `label` flag held in a variable.
   These drew every unit in one colour or labelled every unit "TRUE" or "FALSE".
 * `mn_map()` draws point and line layers in their `fill` colours instead of
-  white, and gives a clear error for empty layers.
+  white.
+* `mn_map()` and `mn_leaflet()` give a clear error for empty layers, and
+  `mn_leaflet()` for layers that mix geometry types.
 * `mn_leaflet()` draws columns with only missing values, or with infinite
   values, instead of stopping.
 * Legends for `bins` print cut points in full (`12345`, not `1.23e+04`), and
-  values outside explicit cut points now give a warning.
+  automatic bins (`bins = <number>`) no longer add empty open-ended classes at
+  both ends of the legend.
+* Inset maps keep the level order of factor fills.
+* Fixed shifted raster pixels across empty rows or columns, including terrain
+  maps of detached Ulaanbaatar districts. Empty cells remain transparent.
+
+## Bug fixes in joins, names and layers
+
 * `mn_aimags(region = "Khangai")` returns the region's aimags. The name was
   taken for the soum Khangai, which gave an empty map.
+* `mn_bags()` keeps the aimag limit when several aimags and a soum are given,
+  and checks `path` before reading.
+* `mn_cache_list()` names the layer of unpacked archive files, and
+  `mn_cache_verify()` returns unnamed columns.
+* `mn_erase_water()` and clipping with `within` handle geometry collections
+  and features that only touch the border.
 * `mn_join()` works when `data` has both a column that clashes with the
   boundaries and one with the same name plus `.data`.
 * `mn_join()` no longer drops khoroos or bags numbered 1 to 5 when `within`
@@ -20,19 +58,6 @@
   capital row when the table has no numeric columns, and the audit keeps how
   that row was matched.
 * `mn_match()` keeps missing values apart from the text `"NA"`.
-* Automatic bins (`bins = <number>`) no longer add empty open-ended classes
-  at both ends of the legend. Using `bins` with `midpoint` is now an error
-  instead of silently ignoring `midpoint`. Inset maps keep the level order of
-  factor fills.
-* `mn_erase_water()` and clipping with `within` handle geometry collections
-  and features that only touch the border.
-* `mn_roads()`, `mn_railways()` and `mn_airports()` gain `lang`, and all
-  OpenStreetMap layers follow `getOption("mongolmaps.lang")`, as documented.
-* `mn_leaflet()` now defaults to keyless `"Esri.WorldGrayCanvas"` basemap tiles
-  (instead of `"CartoDB.Positron"`), accepts `tiles = NULL` for a tile-free
-  background, and gains `palette` and `legend_title` arguments. It also draws
-  point and line layers, not only polygons, and gives a clear error for empty
-  layers or layers that mix geometry types.
 * `mn_provenance()` and `mn_citation()` no longer attach `khoroo-map`
   attribution to soum-only maps that exclude Ulaanbaatar districts, and
   `mn_leaflet()` now falls back to `pcode`/`type` attribution (matching
@@ -40,19 +65,7 @@
   `dplyr::bind_rows()`.
 * Remote 90 m elevation and 10 m land cover reads no longer stop when the
   connectivity probe fails on networks where HTTPS still works.
-* `mn_cache_clear()` rejects unknown layers, `mn_cache_list()` names the layer
-  of unpacked archive files, and `mn_cache_verify()` returns unnamed columns.
-* `mn_bags()` keeps the aimag limit when several aimags and a soum are given,
-  and checks `path` before reading.
 * Errors from internal checks now name the function you called.
-* Fixed shifted raster pixels across empty rows or columns, including terrain
-  maps of detached Ulaanbaatar districts. Empty cells remain transparent.
-* Reworked all English and Mongolian guides with clearer examples, readable
-  legends, complete district charts and an interactive khoroo map. Website
-  builds now check figures, image files, article links and unexpected warnings.
-* `mn_join()`, `mn_match()` and `mn_erase_water()` are faster, with the same
-  results. Codes no longer go through name matching, name lookups use an index,
-  and only units that contain water are cut.
 
 # mongolmaps 0.2.0
 
