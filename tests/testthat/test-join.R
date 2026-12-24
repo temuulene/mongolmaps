@@ -152,3 +152,12 @@ test_that("mn_join() reports a non-column `by` as an input error", {
   expect_error(mn_join(pop, NULL), class = "mongolmaps_input_error")
   expect_error(mn_join(pop, c("a", "b")), class = "mongolmaps_input_error")
 })
+
+test_that("mn_join() keeps clashing columns apart when `.data` names exist", {
+  df <- data.frame(place = "Khovd", name = "a", name.data = "b")
+  out <- mn_join(df, "place", level = "aimag")
+  row <- out[out$pcode == "MN84", ]
+  expect_equal(row$name, "Khovd")
+  expect_equal(row$name.data, "b")
+  expect_equal(row$name.data.data, "a")
+})

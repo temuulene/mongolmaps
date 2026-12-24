@@ -1,5 +1,18 @@
 # mongolmaps (development version)
 
+* `mn_map()`, `mn_leaflet()` and the inset maps now accept a column name as a
+  string (`fill = "area_km2"`) and a colour or `label` flag held in a variable.
+  These drew every unit in one colour or labelled every unit "TRUE" or "FALSE".
+* `mn_map()` draws point and line layers in their `fill` colours instead of
+  white, and gives a clear error for empty layers.
+* `mn_leaflet()` draws columns with only missing values, or with infinite
+  values, instead of stopping.
+* Legends for `bins` print cut points in full (`12345`, not `1.23e+04`), and
+  values outside explicit cut points now give a warning.
+* `mn_aimags(region = "Khangai")` returns the region's aimags. The name was
+  taken for the soum Khangai, which gave an empty map.
+* `mn_join()` works when `data` has both a column that clashes with the
+  boundaries and one with the same name plus `.data`.
 * `mn_join()` no longer drops khoroos or bags numbered 1 to 5 when `within`
   names a district or soum; these numbers were taken for region codes.
 * `mn_join()` no longer fills Ulaanbaatar from the region row when `within`

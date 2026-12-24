@@ -1,4 +1,4 @@
-% source: man/mn_map.Rd md5 357c9d2a26866f7d06e95263aefe94ed
+% source: man/mn_map.Rd md5 99a144d8604aaf0cad739a92e13c0a26
 \title{ggplot2-оор Монголын газрын зургийг хурдан зурах}
 \description{
 Багцын дурын газрын зураг, эсвэл өөрийн өгөгдөлтэй холбосон газрын зургийг
@@ -13,7 +13,7 @@
 \code{\link[=mn_elevation]{mn_elevation()}}, \code{\link[=mn_landcover]{mn_landcover()}},
 \code{\link[=mn_population]{mn_population()}} зэрэг \code{terra} растер. Анхдагч нь аймгууд.}
 
-\item{fill}{Олигоныг будах багана (хашилтгүй), эсвэл \code{"steelblue"} гэх мэт
+\item{fill}{Зургийг будах багана (хашилтгүй эсвэл тэмдэгт мөрөөр), эсвэл \code{"steelblue"} гэх мэт
 нэг өнгө. Тоонд тасралтгүй viridis хуваарь, тэмдэгт мөр ба factor-т салангид
 хуваарь өгнө.}
 

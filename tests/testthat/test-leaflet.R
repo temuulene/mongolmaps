@@ -99,3 +99,38 @@ test_that("mn_leaflet() keeps fallback attribution after rbind() or bind_rows()"
   ctrl_plain <- Filter(function(c) identical(c$method, "addControl"), m_plain$x$calls)
   expect_length(ctrl_plain, 0)
 })
+
+test_that("mn_leaflet() accepts column names and colours as strings or variables", {
+  aimags <- mn_aimags()
+  drawn <- function(m) Filter(function(c) identical(c$method, "addPolygons"), m$x$calls)[[1]]$args
+  bare <- drawn(mn_leaflet(aimags, fill = area_km2, popup = name_mn))
+  as_string <- drawn(mn_leaflet(aimags, fill = "area_km2", popup = "name_mn"))
+  expect_equal(as_string, bare)
+  colour <- "tomato"
+  m <- mn_leaflet(aimags, fill = colour)
+  expect_equal(unique(drawn(m)[[4]]$fillColor), "tomato")
+  expect_false("addLegend" %in% purrr::map_chr(m$x$calls, "method"))
+})
+
+test_that("mn_leaflet() draws missing and infinite values in grey", {
+  x <- mn_aimags()
+  drawn <- function(m) Filter(function(c) identical(c$method, "addPolygons"), m$x$calls)[[1]]$args[[4]]$fillColor
+  x$value <- NA_real_
+  m <- mn_leaflet(x, fill = value)
+  expect_equal(unique(drawn(m)), "#d9d9d9")
+  expect_false("addLegend" %in% purrr::map_chr(m$x$calls, "method"))
+  x$value <- NA_character_
+  expect_equal(unique(drawn(mn_leaflet(x, fill = value))), "#d9d9d9")
+  x$value <- c(Inf, seq_len(nrow(x) - 1))
+  m <- mn_leaflet(x, fill = value)
+  expect_equal(toupper(drawn(m)[1]), "#D9D9D9")
+  expect_length(unique(drawn(m)), nrow(x))
+
+  # A palette function supplied by the user decides for itself
+  pal <- leaflet::colorBin("Blues", bins = c(0, 10, Inf), na.color = "#ff0000")
+  expect_equal(drawn(mn_leaflet(x, fill = value, palette = pal)), pal(x$value))
+  x$value <- NA_real_
+  m <- mn_leaflet(x, fill = value, palette = pal)
+  expect_equal(unique(drawn(m)), pal(NA))
+  expect_true("addLegend" %in% purrr::map_chr(m$x$calls, "method"))
+})

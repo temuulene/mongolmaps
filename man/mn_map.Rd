@@ -28,8 +28,8 @@ mn_map(
 \code{\link[=mn_elevation]{mn_elevation()}}, \code{\link[=mn_landcover]{mn_landcover()}} or \code{\link[=mn_population]{mn_population()}}. Defaults to
 the aimags.}
 
-\item{fill}{Column to colour the polygons by (unquoted), or a single
-colour such as \code{"steelblue"}. Numbers get a continuous viridis scale;
+\item{fill}{Column to colour the map by (unquoted or as a string), or a
+single colour such as \code{"steelblue"}. Numbers get a continuous viridis scale;
 text and factors get a discrete one.}
 
 \item{trans}{Transformation of a numeric \code{fill} scale, such as \code{"log10"}

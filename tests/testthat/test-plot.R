@@ -111,3 +111,72 @@ test_that("raster maps keep regular spacing across empty rows and columns", {
   shade <- ggplot2::layer_data(mn_map(r, caption = FALSE), 2)
   expect_true(all(shade$fill[is.na(as.vector(t(values)))] == "transparent"))
 })
+
+test_that("mn_map() accepts column names and colours as strings or variables", {
+  aimags <- mn_aimags()
+  bare <- ggplot2::layer_data(mn_map(aimags, fill = area_km2))$fill
+  as_string <- mn_map(aimags, fill = "area_km2")
+  expect_equal(ggplot2::layer_data(as_string)$fill, bare)
+  expect_equal(as_string$labels$fill, "area_km2")
+  column <- "area_km2"
+  expect_equal(ggplot2::layer_data(mn_map(aimags, fill = column))$fill, bare)
+
+  colour <- "steelblue"
+  p <- mn_map(aimags, fill = colour)
+  expect_equal(unique(ggplot2::layer_data(p)$fill), "steelblue")
+  expect_null(p$scales$get_scales("fill"))
+  none <- NULL
+  expect_null(mn_map(aimags, fill = none)$scales$get_scales("fill"))
+  # A one-row map still maps its column
+  one <- aimags[1, ]
+  expect_s3_class(mn_map(one, fill = name_en)$scales$get_scales("fill"), "ScaleDiscrete")
+  expect_s3_class(mn_map(one, fill = one$name_en)$scales$get_scales("fill"), "ScaleDiscrete")
+  expect_equal(ggplot2::layer_data(mn_map(one, fill = colour))$fill, "steelblue")
+  expect_equal(unique(ggplot2::layer_data(mn_map(aimags, fill = NA))$fill), "grey85")
+})
+
+test_that("mn_map() reads `label` from a variable", {
+  aimags <- mn_aimags()
+  off <- FALSE
+  on <- TRUE
+  expect_length(mn_map(aimags, label = off)$layers, 1)
+  expect_setequal(ggplot2::layer_data(mn_map(aimags, label = on), 2)$label, aimags$name_en)
+  expect_setequal(ggplot2::layer_data(mn_map(aimags, label = "pcode"), 2)$label, aimags$pcode)
+  expect_error(mn_map(aimags, label = c("a", "b", "c")))
+})
+
+test_that("mn_map() draws filled points and lines in their colours", {
+  points <- ggplot2::layer_data(mn_map(mn_settlements(), fill = type))
+  expect_equal(unique(points$shape), 21)
+  expect_length(unique(points$fill), 3)
+  lines <- ggplot2::layer_data(mn_map(mn_rivers(), fill = scalerank))
+  expect_false("white" %in% lines$colour)
+  expect_equal(lines$colour, lines$fill)
+  expect_equal(unique(ggplot2::layer_data(mn_map(mn_rivers(), fill = "navy"))$colour), "navy")
+  expect_equal(unique(ggplot2::layer_data(mn_map(mn_settlements(), fill = "navy"))$fill), "navy")
+})
+
+test_that("mn_map() reports empty maps", {
+  expect_error(mn_map(mn_aimags()[0, ]), "no rows", class = "mongolmaps_input_error")
+})
+
+test_that("binned legends print cut points in full and flag values outside them", {
+  x <- mn_aimags()
+  x$value <- seq(1000, by = 100000, length.out = nrow(x))
+  p <- mn_map(x, fill = value, bins = c(0, 12345, 1234567, Inf))
+  expect_equal(levels(p$layers[[1]]$data$..fill_bin), c("[0,12345]", "(12345,1234567]", "(1234567,Inf]"))
+  expect_warning(mn_map(x, fill = value, bins = c(0, 12345, 1234567)), class = "mongolmaps_outside_bins")
+  x$value[1] <- Inf
+  expect_no_warning(mn_map(x, fill = value, bins = 4))
+  # Computed cut points stay short
+  shown <- function(cuts) levels(cut(cuts, cuts, dig.lab = .mm_cut_digits(cuts)))
+  expect_equal(shown(c(0, 1 / 3, 2 / 3, 1)), c("(0,0.3333]", "(0.3333,0.6667]", "(0.6667,1]"))
+  expect_equal(shown(c(0, 1e7 / 3, 5e6)), c("(0,3333333]", "(3333333,5000000]"))
+  expect_equal(.mm_cut_digits(c(-Inf, 0, Inf)), 3)
+})
+
+test_that("mn_label_points() accepts a factor level column", {
+  x <- mn_aimags()
+  x$level <- factor(x$level)
+  expect_equal(sf::st_geometry(mn_label_points(x)), sf::st_geometry(mn_label_points(mn_aimags())))
+})

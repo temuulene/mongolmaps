@@ -97,10 +97,9 @@ mn_map_ub <- function(x = NULL, fill = NULL, label = FALSE, title = NULL,
 
 .mm_panel_scale <- function(parts, fill_q, limits, breaks, dots) {
   if (!rlang::quo_is_null(fill_q)) {
-    expr <- rlang::quo_get_expr(fill_q)
-    literal <- is.character(expr) && length(expr) == 1 && !expr %in% names(parts[[1]])
-    if (!literal) {
-      v <- unlist(lapply(parts, function(p) rlang::eval_tidy(fill_q, sf::st_drop_geometry(p))), use.names = FALSE)
+    fills <- lapply(parts, function(p) .mm_resolve_mapping(fill_q, sf::st_drop_geometry(p)))
+    if (fills[[1]]$kind == "column") {
+      v <- unlist(lapply(fills, `[[`, "value"), use.names = FALSE)
       if (is.null(limits)) {
         limits <- if (is.numeric(v)) {
           if (any(is.finite(v))) range(v[is.finite(v)]) else NULL
