@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/mongolmaps)](https://CRAN.R-project.org/package=mongolmaps)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit)
 [![R-CMD-check](https://github.com/temuulene/mongolmaps/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/temuulene/mongolmaps/actions/workflows/R-CMD-check.yaml)
 [![Lint and Coverage](https://github.com/temuulene/mongolmaps/actions/workflows/lint-coverage.yaml/badge.svg)](https://github.com/temuulene/mongolmaps/actions/workflows/lint-coverage.yaml)
 [![Codecov test coverage](https://codecov.io/gh/temuulene/mongolmaps/graph/badge.svg)](https://app.codecov.io/gh/temuulene/mongolmaps)
